@@ -24,13 +24,6 @@ class BankProductManagerApplicationTests {
 	void applicationEndpointsWork() throws Exception {
 		HttpClient client = HttpClient.newHttpClient();
 
-		HttpResponse<String> helloResponse = client.send(
-				request("/api/hello"),
-				HttpResponse.BodyHandlers.ofString()
-		);
-		assertThat(helloResponse.statusCode()).isEqualTo(200);
-		assertThat(helloResponse.body()).isEqualTo("Hello, World!");
-
 		HttpResponse<String> databaseResponse = client.send(
 				request("/api/database/health"),
 				HttpResponse.BodyHandlers.ofString()

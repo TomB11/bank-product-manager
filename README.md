@@ -116,3 +116,26 @@ cd frontend
 npm test -- --watch=false
 npm run build
 ```
+
+## GitHub Pages deployment
+
+The repository includes `.github/workflows/deploy-pages.yml`, which builds and
+publishes only the static Angular browser output from
+`frontend/dist/frontend/browser/`.
+
+In the repository's **Settings > Pages > Build and deployment**, select
+**GitHub Actions** as the source. Publishing the repository root from the
+`main` branch intentionally renders this README instead of the Angular
+application.
+
+Build the same Pages artifact locally with:
+
+```bash
+cd frontend
+npm ci
+npm run build:pages
+```
+
+GitHub Pages hosts only the frontend. The Angular API requests still require a
+separately deployed backend that accepts the Pages origin and uses secure
+cross-origin session cookies.

@@ -1,0 +1,5 @@
+<label class="search">
+  <span class="sr-only">{{ label() }}</span>
+  <app-icon name="search" [size]="17" />
+  <input type="search" [placeholder]="placeholder()" [value]="value()" (input)="onInput($event)" />
+</label>

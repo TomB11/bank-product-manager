@@ -1,0 +1,186 @@
+<app-page-header [eyebrow]="'customers.eyebrow' | t" [title]="'customers.title' | t" [description]="'customers.description' | t">
+  <button class="button button-primary" type="button" (click)="openCreate()"><span aria-hidden="true">＋</span> {{ 'customers.add' | t }}</button>
+</app-page-header>
+
+@if (success()) {
+  <app-notice [message]="success()!" variant="success" (dismissed)="success.set(null)" />
+}
+
+@if (error() && !drawerMode()) {
+  <app-notice
+    [message]="error()!"
+    [dismissible]="false"
+    [retryable]="true"
+    (retried)="loadCustomers()"
+  />
+}
+
+<section class="panel customer-panel" [attr.aria-label]="'customers.directory' | t">
+  <div class="toolbar">
+    <app-search-input [label]="'customers.search' | t" [placeholder]="'customers.searchPlaceholder' | t" [value]="search()" (valueChange)="search.set($event)" />
+    <label class="filter">
+      <span class="sr-only">{{ 'customers.filterStatus' | t }}</span>
+      <select [value]="statusFilter()" (change)="changeStatusFilter($event)">
+        <option value="ALL">{{ 'common.allStatuses' | t }}</option>
+        <option value="ACTIVE">{{ 'common.active' | t }}</option>
+        <option value="INACTIVE">{{ 'common.inactive' | t }}</option>
+      </select>
+    </label>
+    <span class="record-count">{{ filteredCustomers().length }} {{ 'common.records' | t }}</span>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [label]="'customers.loading' | t" />
+  } @else if (filteredCustomers().length) {
+    <app-data-table [rows]="filteredCustomers()" [columns]="columns" [rowKey]="rowKey" (action)="handleAction($event)" />
+  } @else if (customers().length) {
+    <app-empty-state [title]="'customers.noMatches' | t" [description]="'customers.noMatchesText' | t" icon="⌕">
+      <button class="button button-secondary" type="button" (click)="search.set(''); statusFilter.set('ALL')">{{ 'common.clearFilters' | t }}</button>
+    </app-empty-state>
+  } @else if (!error()) {
+    <app-empty-state [title]="'customers.empty' | t" [description]="'customers.emptyText' | t" icon="＋">
+      <button class="button button-primary" type="button" (click)="openCreate()">{{ 'customers.add' | t }}</button>
+    </app-empty-state>
+  }
+</section>
+
+@if (drawerMode()) {
+  <app-drawer
+    [eyebrow]="drawerMode() === 'view' ? ('customers.profile' | t) : drawerMode() === 'edit' ? ('customers.update' | t) : ('customers.new' | t)"
+    [title]="drawerMode() === 'view' ? fullName(selectedCustomer()!) : drawerMode() === 'edit' ? ('customers.editTitle' | t) : ('customers.addTitle' | t)"
+    [busy]="saving()"
+    (closed)="closeDrawer()"
+  >
+      @if (drawerMode() === 'view' && selectedCustomer(); as customer) {
+        <div class="profile-summary">
+          <span class="large-avatar">{{ customer.firstName.charAt(0) }}{{ customer.lastName.charAt(0) }}</span>
+          <div><strong>{{ fullName(customer) }}</strong><app-status-badge [status]="customer.status" /></div>
+        </div>
+        <dl class="details-list">
+          <div><dt>{{ 'customers.id' | t }}</dt><dd>CUST-{{ customer.id.toString().padStart(4, '0') }}</dd></div>
+          <div><dt>{{ 'customers.email' | t }}</dt><dd><a [href]="'mailto:' + customer.email">{{ customer.email }}</a></dd></div>
+          <div><dt>{{ 'common.created' | t }}</dt><dd>{{ formatDate(customer.createdAt) }}</dd></div>
+          <div><dt>{{ 'common.status' | t }}</dt><dd><app-status-badge [status]="customer.status" /></dd></div>
+          <div><dt>{{ 'customers.products' | t }}</dt><dd>
+            @if (customer.products.length) {
+              <span class="product-tags">@for (product of customer.products; track product.id) { <span>{{ product.name }}</span> }</span>
+            } @else {
+              {{ 'customers.noProducts' | t }}
+            }
+          </dd></div>
+        </dl>
+        <div class="drawer-actions">
+          <button class="button button-secondary" type="button" (click)="closeDrawer()">{{ 'common.close' | t }}</button>
+          <button class="button button-primary" type="button" (click)="handleAction({ action: 'edit', row: customer })">{{ 'customers.edit' | t }}</button>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          @if (error()) {
+            <app-notice class="drawer-error" [message]="error()!" [dismissible]="false" />
+          }
+          <div class="field-row">
+            <label>{{ 'customers.firstName' | t }} <span>*</span>
+              <input
+                id="customer-first-name"
+                type="text"
+                formControlName="firstName"
+                autocomplete="given-name"
+                maxlength="50"
+                required
+                [class.invalid]="fieldInvalid('firstName')"
+                [attr.aria-invalid]="fieldInvalid('firstName')"
+                [attr.aria-describedby]="fieldInvalid('firstName') ? 'customer-first-name-error' : null"
+              />
+              @if (fieldInvalid('firstName')) { <small id="customer-first-name-error" class="field-error">{{ fieldError('firstName') }}</small> }
+            </label>
+            <label>{{ 'customers.lastName' | t }} <span>*</span>
+              <input
+                id="customer-last-name"
+                type="text"
+                formControlName="lastName"
+                autocomplete="family-name"
+                maxlength="50"
+                required
+                [class.invalid]="fieldInvalid('lastName')"
+                [attr.aria-invalid]="fieldInvalid('lastName')"
+                [attr.aria-describedby]="fieldInvalid('lastName') ? 'customer-last-name-error' : null"
+              />
+              @if (fieldInvalid('lastName')) { <small id="customer-last-name-error" class="field-error">{{ fieldError('lastName') }}</small> }
+            </label>
+          </div>
+          <label>{{ 'customers.email' | t }} <span>*</span>
+            <input
+              id="customer-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              maxlength="100"
+              placeholder="name@company.com"
+              required
+              [class.invalid]="fieldInvalid('email')"
+              [attr.aria-invalid]="fieldInvalid('email')"
+              [attr.aria-describedby]="fieldInvalid('email') ? 'customer-email-error' : null"
+            />
+            @if (fieldInvalid('email')) { <small id="customer-email-error" class="field-error">{{ fieldError('email') }}</small> }
+          </label>
+          <label>{{ 'common.status' | t }} <span>*</span>
+            <select id="customer-status" formControlName="status" required aria-describedby="customer-status-hint">
+              <option value="ACTIVE">{{ 'common.active' | t }}</option>
+              <option value="INACTIVE">{{ 'common.inactive' | t }}</option>
+            </select>
+            <small id="customer-status-hint" class="form-hint">{{ 'customers.statusHint' | t }}</small>
+          </label>
+          <fieldset class="product-selector">
+            <legend>{{ 'customers.productLegend' | t }}</legend>
+            <p>{{ 'customers.productHint' | t }}</p>
+            @if (productsError()) {
+              <span class="product-warning">{{ productsError() }}</span>
+            } @else if (editableProducts().length) {
+              <div class="product-options">
+                @for (product of editableProducts(); track product.id) {
+                  <label class="product-option" [class.inactive-assignment]="product.status !== 'ACTIVE'">
+                    <input
+                      type="checkbox"
+                      [checked]="selectedProductIds().includes(product.id)"
+                      [disabled]="productSelectionDisabled(product)"
+                      (change)="toggleProduct(product.id, $event)"
+                    />
+                    <span>
+                      <strong>{{ product.name }}</strong>
+                      <small>
+                        {{ productTypeLabel(product.type) }}
+                        @if (product.status !== 'ACTIVE') {
+                          · {{ 'customers.inactiveAssignment' | t }}
+                        }
+                      </small>
+                    </span>
+                  </label>
+                }
+              </div>
+            } @else {
+              <span class="product-warning">{{ 'customers.noActiveProducts' | t }}</span>
+            }
+          </fieldset>
+          <div class="form-note">
+            <strong>{{ 'customers.backendValidation' | t }}</strong>
+            <span>{{ 'customers.backendValidationText' | t }}</span>
+          </div>
+          <div class="drawer-actions">
+            <button class="button button-secondary" type="button" (click)="closeDrawer()" [disabled]="saving()">{{ 'common.cancel' | t }}</button>
+            <button class="button button-primary" type="submit" [disabled]="saving()">{{ saving() ? ('common.saving' | t) : drawerMode() === 'edit' ? ('customers.save' | t) : ('customers.create' | t) }}</button>
+          </div>
+        </form>
+      }
+  </app-drawer>
+}
+
+@if (deleteTarget(); as customer) {
+  <app-confirm-dialog
+    [title]="'customers.deleteTitle' | t"
+    [message]="('customers.deleteText' | t) + ' ' + fullName(customer) + ' ' + ('customers.deleteSuffix' | t)"
+    [confirmLabel]="'customers.deleteConfirm' | t"
+    [busy]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleteTarget.set(null)"
+  />
+}

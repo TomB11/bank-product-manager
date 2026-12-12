@@ -1,0 +1,84 @@
+<app-page-header [eyebrow]="'dashboard.eyebrow' | t" [title]="'dashboard.title' | t" [description]="'dashboard.description' | t">
+  <span class="date-chip"><span aria-hidden="true">◷</span> {{ 'dashboard.internalOperations' | t }}</span>
+</app-page-header>
+
+@if (error()) {
+  <div class="dashboard-alert" role="alert">{{ error() }} Product metrics are pending backend API delivery.</div>
+}
+
+<section class="stats-grid" [attr.aria-label]="'dashboard.statistics' | t">
+  <app-stat-card [label]="'dashboard.totalCustomers' | t" [value]="customerApiReady() ? customers().length : '—'" icon="♙" [caption]="'dashboard.customerRecords' | t" [trend]="customerApiReady() ? ('dashboard.liveApi' | t) : loading() ? ('dashboard.loading' | t) : ('dashboard.unavailable' | t)" [unavailable]="!customerApiReady()" />
+  <app-stat-card [label]="'dashboard.activeCustomers' | t" [value]="customerApiReady() ? activeCustomers() : '—'" icon="✓" [caption]="'dashboard.currentlyActive' | t" [trend]="customerApiReady() ? activeCustomers() + ' ' + ('common.active' | t).toLowerCase() : loading() ? ('dashboard.loading' | t) : ('dashboard.unavailable' | t)" [unavailable]="!customerApiReady()" />
+  <app-stat-card [label]="'dashboard.totalProducts' | t" [value]="productApiReady() ? products().length : '—'" icon="▦" [caption]="'dashboard.catalogue' | t" [trend]="productApiReady() ? ('dashboard.liveApi' | t) : productLoading() ? ('dashboard.loading' | t) : ('dashboard.unavailable' | t)" [unavailable]="!productApiReady()" />
+  <app-stat-card [label]="'dashboard.activeProducts' | t" [value]="productApiReady() ? activeProducts() : '—'" icon="◆" [caption]="'dashboard.availableCustomers' | t" [trend]="productApiReady() ? activeProducts() + ' ' + ('common.active' | t).toLowerCase() : productLoading() ? ('dashboard.loading' | t) : ('dashboard.unavailable' | t)" [unavailable]="!productApiReady()" />
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel recent-customers">
+    <header class="panel-header">
+      <div><p>{{ 'dashboard.customerDirectory' | t }}</p><h2>{{ 'dashboard.recentCustomers' | t }}</h2></div>
+      <a routerLink="/customers">{{ 'dashboard.viewAll' | t }}</a>
+    </header>
+    @if (loading()) {
+      <app-loading-spinner [label]="'dashboard.loadingRecent' | t" />
+    } @else if (recentCustomers().length) {
+      <div class="customer-list">
+        @for (customer of recentCustomers(); track customer.id) {
+          <article>
+            <span class="customer-avatar">{{ initials(customer) }}</span>
+            <div class="customer-main"><strong>{{ fullName(customer) }}</strong><span>{{ customer.email }}</span></div>
+            <app-status-badge [status]="customer.status" />
+            <time [attr.datetime]="customer.createdAt">{{ formatDate(customer.createdAt) }}</time>
+          </article>
+        }
+      </div>
+    } @else if (error()) {
+      <div class="panel-empty"><strong>{{ 'dashboard.recentUnavailable' | t }}</strong><span>{{ 'dashboard.startBackend' | t }}</span></div>
+    } @else {
+      <div class="panel-empty"><strong>{{ 'dashboard.noCustomers' | t }}</strong><span>{{ 'dashboard.newCustomers' | t }}</span><a class="button button-secondary" routerLink="/customers">{{ 'dashboard.openCustomers' | t }}</a></div>
+    }
+  </section>
+
+  <section class="panel integration-status">
+    <header class="panel-header">
+      <div><p>{{ 'dashboard.systemReadiness' | t }}</p><h2>{{ 'dashboard.integrations' | t }}</h2></div>
+      <span class="health-indicator" [class.offline]="!customerApiReady()"><i></i>{{ customerApiReady() ? ('dashboard.live' | t) : loading() ? ('dashboard.checking' | t) : ('dashboard.degraded' | t) }}</span>
+    </header>
+    <div class="integration-list">
+      <article>
+        <span class="integration-icon" [class.success-icon]="customerApiReady()" [class.pending-icon]="!customerApiReady()">{{ customerApiReady() ? '✓' : '!' }}</span>
+        <div><strong>{{ 'dashboard.customerApi' | t }}</strong><span>{{ customerApiReady() ? ('dashboard.customerConnected' | t) : loading() ? ('dashboard.checkingApi' | t) : ('dashboard.backendUnavailable' | t) }}</span></div>
+        <span class="integration-state" [class.connected]="customerApiReady()" [class.pending]="!customerApiReady()">{{ customerApiReady() ? ('dashboard.connected' | t) : loading() ? ('dashboard.checking' | t) : ('dashboard.unavailable' | t) }}</span>
+      </article>
+      <article>
+        <span class="integration-icon" [class.success-icon]="productApiReady()" [class.pending-icon]="!productApiReady()">{{ productApiReady() ? '✓' : '!' }}</span>
+        <div><strong>{{ 'dashboard.productApi' | t }}</strong><span>{{ productApiReady() ? ('dashboard.productConnected' | t) : productLoading() ? ('dashboard.checkingApi' | t) : ('dashboard.backendUnavailable' | t) }}</span></div>
+        <span class="integration-state" [class.connected]="productApiReady()" [class.pending]="!productApiReady()">{{ productApiReady() ? ('dashboard.connected' | t) : productLoading() ? ('dashboard.checking' | t) : ('dashboard.unavailable' | t) }}</span>
+      </article>
+    </div>
+    <div class="api-note">
+      <strong>{{ 'dashboard.ownership' | t }}</strong>
+      <p>{{ 'dashboard.ownershipText' | t }}</p>
+    </div>
+  </section>
+
+  @if (productApiReady() && recentProducts().length) {
+    <section class="panel recent-products">
+      <header class="panel-header"><div><p>{{ 'dashboard.catalogue' | t }}</p><h2>{{ 'dashboard.recentProducts' | t }}</h2></div><a routerLink="/products">{{ 'dashboard.manageProducts' | t }}</a></header>
+      <div class="recent-product-grid">
+        @for (product of recentProducts(); track product.id) {
+          <article><span class="product-mark">{{ product.name.charAt(0) }}</span><div><strong>{{ product.name }}</strong><small>{{ typeLabel(product.type) }}</small></div><app-status-badge [status]="product.status" /></article>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+<section class="panel quick-actions">
+  <header class="panel-header"><div><p>{{ 'dashboard.workflows' | t }}</p><h2>{{ 'dashboard.quickActions' | t }}</h2></div></header>
+  <div class="quick-grid">
+    <a routerLink="/customers"><span>＋</span><div><strong>{{ 'dashboard.addCustomer' | t }}</strong><small>{{ 'dashboard.addCustomerText' | t }}</small></div><b>→</b></a>
+    <a routerLink="/customers"><span>⌕</span><div><strong>{{ 'dashboard.searchDirectory' | t }}</strong><small>{{ 'dashboard.searchDirectoryText' | t }}</small></div><b>→</b></a>
+    <a routerLink="/products"><span>▦</span><div><strong>{{ 'dashboard.manageCatalogue' | t }}</strong><small>{{ 'dashboard.manageCatalogueText' | t }}</small></div><b>→</b></a>
+  </div>
+</section>

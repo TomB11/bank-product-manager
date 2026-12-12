@@ -1,0 +1,19 @@
+<dialog
+  #dialog
+  class="dialog"
+  role="alertdialog"
+  aria-labelledby="dialog-title"
+  aria-describedby="dialog-description"
+  (cancel)="cancel($event)"
+  (click)="cancelFromBackdrop($event)"
+>
+  <section class="dialog-surface panel">
+    <div class="warning" aria-hidden="true">!</div>
+    <h2 id="dialog-title">{{ title() }}</h2>
+    <p id="dialog-description">{{ message() }}</p>
+    <div class="dialog-actions">
+      <button class="button button-secondary" type="button" (click)="cancel()" [disabled]="busy()" autofocus>{{ 'common.cancel' | t }}</button>
+      <button class="button button-danger" type="button" (click)="confirmed.emit()" [disabled]="busy()">{{ busy() ? ('common.deleting' | t) : confirmLabel() }}</button>
+    </div>
+  </section>
+</dialog>

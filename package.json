@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "build": "mvnw.cmd package",
+    "start": "mvnw.cmd spring-boot:run"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21"
+  }
+}

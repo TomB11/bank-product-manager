@@ -1,0 +1,11 @@
+<article class="stat-card panel">
+  <div class="stat-top">
+    <span>{{ label() }}</span>
+    <span class="stat-icon" aria-hidden="true">{{ icon() }}</span>
+  </div>
+  <strong>{{ value() }}</strong>
+  <div class="stat-bottom">
+    <span [class.unavailable]="unavailable()">{{ caption() }}</span>
+    <span class="trend" [class.neutral]="unavailable()"> {{ trend() }}</span>
+  </div>
+</article>

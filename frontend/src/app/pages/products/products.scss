@@ -1,0 +1,172 @@
+.product-panel {
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border-bottom: 1px solid var(--slate-200);
+}
+
+app-search-input {
+  width: min(340px, 100%);
+}
+
+.toolbar select {
+  height: 40px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--slate-300);
+  border-radius: 7px;
+  background: var(--white);
+}
+
+.record-count {
+  margin-left: auto;
+  color: var(--slate-600);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+form > label,
+.field-row label {
+  display: block;
+  margin-bottom: 21px;
+  color: var(--slate-700);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+form label > span {
+  color: var(--danger);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0 12px;
+  margin-top: 8px;
+  color: var(--slate-900);
+  border: 1px solid var(--slate-300);
+  border-radius: 7px;
+  background: var(--white);
+  font-weight: 400;
+}
+
+input,
+form select {
+  height: 42px;
+}
+
+textarea {
+  padding: 12px;
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--blue-600);
+  outline: 3px solid rgb(40 119 232 / 12%);
+}
+
+.invalid {
+  border-color: var(--danger) !important;
+}
+
+.field-error {
+  display: block;
+  margin-top: 6px;
+  color: var(--danger);
+  font-weight: 400;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.drawer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 21px;
+  border-top: 1px solid var(--slate-200);
+}
+
+.product-identity {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.product-identity > span {
+  display: flex;
+  width: 58px;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue-700);
+  border-radius: 13px;
+  background: var(--blue-100);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.product-identity > div {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.product-identity strong {
+  font-size: 16px;
+}
+
+.details-list {
+  margin: 0 0 28px;
+}
+
+.details-list div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 20px;
+  padding: 15px 0;
+  border-top: 1px solid var(--slate-200);
+}
+
+.details-list dt {
+  color: var(--slate-600);
+  font-size: 11px;
+}
+
+.details-list dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 750px) {
+  .toolbar {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  app-search-input {
+    flex: 1 1 100%;
+  }
+
+  .record-count {
+    margin-left: 0;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

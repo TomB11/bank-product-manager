@@ -1,0 +1,32 @@
+.settings-card {
+  max-width: 700px;
+  padding: 55px 35px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+span {
+  display: flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  color: var(--blue-700);
+  border-radius: 13px;
+  background: var(--blue-100);
+  font-size: 24px;
+}
+
+h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+p {
+  max-width: 500px;
+  margin: 0 auto;
+  color: var(--slate-600);
+  font-size: 12px;
+  line-height: 1.7;
+}

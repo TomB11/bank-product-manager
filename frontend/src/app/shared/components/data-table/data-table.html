@@ -1,0 +1,50 @@
+<div class="table-scroll">
+  <table>
+    <caption class="sr-only">{{ 'common.records' | t }}</caption>
+    <thead>
+      <tr>
+        @for (column of columns(); track column.label) {
+          <th scope="col" [style.width]="column.width">{{ column.labelKey ? (column.labelKey | t) : column.label }}</th>
+        }
+        <th scope="col" class="actions-heading">{{ 'common.actions' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of pageRows(); track rowKey()(row)) {
+        <tr>
+          @for (column of columns(); track column.label) {
+            <td>
+              @switch (column.kind) {
+                @case ('status') { <app-status-badge [status]="column.value(row)" /> }
+                @case ('date') { <span class="muted">{{ column.value(row) }}</span> }
+                @case ('avatar') {
+                  <span class="person-cell"><span class="mini-avatar">{{ column.value(row).charAt(0) }}</span><strong>{{ column.value(row) }}</strong></span>
+                }
+                @default { {{ column.value(row) }} }
+              }
+            </td>
+          }
+          <td class="actions-cell">
+            @for (item of actions(); track item) {
+              <button type="button" [class.danger]="item === 'delete'" [attr.aria-label]="actionLabel(item) | t" [title]="actionLabel(item) | t" (click)="action.emit({ action: item, row })">
+                @if (actionIcon(item); as icon) {
+                  <app-icon [name]="icon" [size]="16" />
+                } @else {
+                  {{ actionLabel(item) | t }}
+                }
+              </button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<footer class="pagination">
+  <span aria-live="polite">{{ 'common.showing' | t }} {{ firstItem() }}–{{ lastItem() }} {{ 'common.of' | t }} {{ rows().length }} {{ 'common.records' | t }}</span>
+  <div>
+    <button type="button" (click)="previousPage()" [disabled]="page() <= 1" [attr.aria-label]="'common.previous' | t">‹</button>
+    <span>{{ 'common.page' | t }} {{ page() > pageCount() ? pageCount() : page() }} {{ 'common.of' | t }} {{ pageCount() }}</span>
+    <button type="button" (click)="nextPage()" [disabled]="page() >= pageCount()" [attr.aria-label]="'common.next' | t">›</button>
+  </div>
+</footer>

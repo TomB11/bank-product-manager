@@ -1,0 +1,22 @@
+<div
+  class="notice"
+  [class.success]="variant() === 'success'"
+  [class.error]="variant() === 'error'"
+  [class.warning]="variant() === 'warning'"
+  [attr.role]="variant() === 'success' ? 'status' : 'alert'"
+>
+  <span>{{ message() }}</span>
+  <div class="actions">
+    @if (retryable()) {
+      <button class="retry-button" type="button" (click)="retried.emit()">{{ 'common.tryAgain' | t }}</button>
+    }
+    @if (dismissible()) {
+      <button
+        class="dismiss-button"
+        type="button"
+        [attr.aria-label]="'common.dismiss' | t"
+        (click)="dismissed.emit()"
+      >×</button>
+    }
+  </div>
+</div>

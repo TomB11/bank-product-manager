@@ -1,0 +1,25 @@
+<div class="controls">
+  <div class="language-switcher" role="group" [attr.aria-label]="'shell.language' | t">
+    <button
+      type="button"
+      [class.active]="translationService.language() === 'en'"
+      [attr.aria-pressed]="translationService.language() === 'en'"
+      (click)="setLanguage('en')"
+    >EN</button>
+    <button
+      type="button"
+      [class.active]="translationService.language() === 'sk'"
+      [attr.aria-pressed]="translationService.language() === 'sk'"
+      (click)="setLanguage('sk')"
+    >SK</button>
+  </div>
+  <button
+    class="theme-button"
+    type="button"
+    (click)="themeService.toggle()"
+    [attr.aria-label]="themeService.isDark() ? ('shell.switchLight' | t) : ('shell.switchDark' | t)"
+    [attr.aria-pressed]="themeService.isDark()"
+  >
+    {{ themeService.isDark() ? '☀' : '☾' }}
+  </button>
+</div>

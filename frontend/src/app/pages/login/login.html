@@ -1,0 +1,77 @@
+<div class="login-page">
+  <header class="login-tools">
+    <a class="brand-mark" href="/" [attr.aria-label]="'app.brandDashboard' | t">
+      <span></span><span></span><span></span>
+    </a>
+    <app-appearance-controls />
+  </header>
+
+  <main class="login-card">
+    <section class="login-intro">
+      <p class="eyebrow">{{ 'auth.secureAccess' | t }}</p>
+      <h1>Fatra bank</h1>
+      <h2>{{ 'auth.productManager' | t }}</h2>
+      <p>{{ 'auth.description' | t }}</p>
+      <ul>
+        <li><span>✓</span>{{ 'auth.protectedData' | t }}</li>
+        <li><span>✓</span>{{ 'auth.secureSession' | t }}</li>
+        <li><span>✓</span>{{ 'auth.internalAccess' | t }}</li>
+      </ul>
+    </section>
+
+    <section class="form-panel">
+      <p class="eyebrow">{{ 'auth.administration' | t }}</p>
+      <h2>{{ 'auth.signIn' | t }}</h2>
+      <p class="form-description">{{ 'auth.signInDescription' | t }}</p>
+
+      @if (errorKey(); as key) {
+        <div class="error-message" role="alert">{{ key | t }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label>
+          <span>{{ 'auth.username' | t }}</span>
+          <input
+            formControlName="username"
+            type="text"
+            autocomplete="username"
+            required
+            [attr.aria-invalid]="form.controls.username.touched && form.controls.username.invalid"
+            [attr.aria-describedby]="form.controls.username.touched && form.controls.username.invalid ? 'login-username-error' : null"
+            [attr.placeholder]="'auth.usernamePlaceholder' | t"
+          />
+          @if (form.controls.username.touched && form.controls.username.hasError('required')) {
+            <small id="login-username-error">{{ 'validation.required' | t }}</small>
+          }
+        </label>
+
+        <label>
+          <span>{{ 'auth.password' | t }}</span>
+          <input
+            formControlName="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+            [attr.aria-describedby]="form.controls.password.touched && form.controls.password.invalid ? 'login-password-error' : null"
+            [attr.placeholder]="'auth.passwordPlaceholder' | t"
+          />
+          @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+            <small id="login-password-error">{{ 'validation.required' | t }}</small>
+          }
+        </label>
+
+        <button class="button button-primary login-button" type="submit" [disabled]="submitting()">
+          {{ submitting() ? ('auth.signingIn' | t) : ('auth.signIn' | t) }}
+        </button>
+      </form>
+
+      <div class="demo-credentials">
+        <span>{{ 'auth.demoAccess' | t }}</span>
+        <code>admin / admin</code>
+      </div>
+    </section>
+  </main>
+
+  <footer>{{ 'auth.internalFooter' | t }}</footer>
+</div>

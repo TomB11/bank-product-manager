@@ -1,0 +1,71 @@
+<div class="app-shell">
+  <aside class="sidebar" [class.sidebar-open]="sidebarOpen()">
+    <a class="brand" routerLink="/dashboard" (click)="closeSidebar()" [attr.aria-label]="'app.brandDashboard' | t">
+      <span class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span>Fatra bank<br /><strong>{{ 'app.productManager' | t }}</strong></span>
+    </a>
+
+    <nav class="primary-nav" [attr.aria-label]="'nav.primary' | t">
+      <p class="nav-label">{{ 'nav.workspace' | t }}</p>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeSidebar()">
+        <app-icon name="dashboard" />
+        {{ 'nav.dashboard' | t }}
+      </a>
+      <a routerLink="/customers" routerLinkActive="active" (click)="closeSidebar()">
+        <app-icon name="customers" />
+        {{ 'nav.customers' | t }}
+      </a>
+      <a routerLink="/products" routerLinkActive="active" (click)="closeSidebar()">
+        <app-icon name="products" />
+        {{ 'nav.products' | t }}
+      </a>
+
+      <p class="nav-label nav-label-secondary">{{ 'nav.administration' | t }}</p>
+      <a routerLink="/settings" routerLinkActive="active" (click)="closeSidebar()">
+        <app-icon name="settings" />
+        {{ 'nav.settings' | t }}
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="environment-dot"></div>
+      <span>{{ 'shell.secureConsole' | t }}<small>{{ 'shell.internalOnly' | t }}</small></span>
+    </div>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <button class="sidebar-backdrop" [attr.aria-label]="'nav.close' | t" (click)="closeSidebar()"></button>
+  }
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-title">
+        <button class="icon-button menu-button" type="button" [attr.aria-label]="'nav.open' | t" (click)="sidebarOpen.set(true)">☰</button>
+        <div><span>Fatra bank</span><strong>{{ translatedPageTitle() }}</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <app-appearance-controls />
+        <button class="icon-button notification-button" type="button" [attr.aria-label]="'shell.notifications' | t">
+          <app-icon name="bell" />
+          <span></span>
+        </button>
+        <div class="profile" [attr.aria-label]="'shell.profile' | t">
+          <span class="avatar">{{ authService.user()?.username?.charAt(0)?.toUpperCase() }}</span>
+          <span class="profile-text"><strong>{{ authService.user()?.username }}</strong><small>{{ 'shell.administrator' | t }}</small></span>
+          <button class="logout-button" type="button" (click)="logout()" [disabled]="loggingOut()">
+            <app-icon name="logout" [size]="15" />
+            {{ loggingOut() ? ('shell.signingOut' | t) : ('shell.logout' | t) }}
+          </button>
+        </div>
+      </div>
+    </header>
+    @if (logoutFailed()) {
+      <div class="logout-error" role="alert">{{ 'auth.logoutFailed' | t }}</div>
+    }
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

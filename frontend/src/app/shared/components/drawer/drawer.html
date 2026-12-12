@@ -1,0 +1,25 @@
+<dialog
+  #dialog
+  class="drawer"
+  aria-labelledby="drawer-title"
+  (cancel)="requestClose($event)"
+  (click)="closeFromBackdrop($event)"
+>
+  <div class="drawer-surface">
+    <header class="drawer-header">
+      <div>
+        <p class="eyebrow">{{ eyebrow() }}</p>
+        <h2 id="drawer-title">{{ title() }}</h2>
+      </div>
+      <button
+        class="close-button"
+        type="button"
+        [attr.aria-label]="'common.close' | t"
+        (click)="requestClose()"
+        [disabled]="busy()"
+        autofocus
+      >×</button>
+    </header>
+    <div class="drawer-content"><ng-content /></div>
+  </div>
+</dialog>

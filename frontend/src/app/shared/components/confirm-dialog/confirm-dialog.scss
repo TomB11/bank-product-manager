@@ -1,0 +1,55 @@
+.dialog {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  width: min(430px, calc(100% - 40px));
+  max-width: none;
+  height: fit-content;
+  padding: 20px;
+  margin: auto;
+  overflow: visible;
+  color: var(--slate-900);
+  border: 0;
+  background: transparent;
+}
+
+.dialog::backdrop {
+  background: rgb(7 22 47 / 55%);
+}
+
+.dialog-surface {
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 24px 70px rgb(7 22 47 / 25%);
+}
+
+.warning {
+  display: flex;
+  width: 45px;
+  height: 45px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  color: var(--danger);
+  border-radius: 50%;
+  background: var(--danger-bg);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+h2 {
+  margin-bottom: 9px;
+  font-size: 19px;
+}
+
+p {
+  margin-bottom: 24px;
+  color: var(--slate-600);
+  line-height: 1.55;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}

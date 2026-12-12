@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+  border: 1px solid;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.success {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
+  background: var(--success-bg);
+}
+
+.error {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  background: var(--danger-bg);
+}
+
+.warning {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+  background: var(--warning-bg);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+button {
+  padding: 0;
+  color: inherit;
+  border: 0;
+  background: transparent;
+}
+
+.dismiss-button {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.retry-button {
+  font-size: 11px;
+  text-decoration: underline;
+}

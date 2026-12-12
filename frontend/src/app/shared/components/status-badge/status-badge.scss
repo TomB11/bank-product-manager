@@ -1,0 +1,33 @@
+span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.active {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.inactive {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.draft {
+  color: var(--warning);
+  background: var(--warning-bg);
+}

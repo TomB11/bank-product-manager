@@ -1,0 +1,69 @@
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(510px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  color: var(--slate-900);
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.drawer::backdrop {
+  background: rgb(7 22 47 / 42%);
+}
+
+.drawer-surface {
+  height: 100%;
+  padding: 29px;
+  overflow-y: auto;
+  background: var(--white);
+  box-shadow: -16px 0 50px rgb(7 22 47 / 18%);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 23px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid var(--slate-200);
+}
+
+.drawer-header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--blue-700);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.close-button {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: var(--slate-100);
+  font-size: 22px;
+  line-height: 1;
+}
+
+@media (max-width: 750px) {
+  .drawer-surface {
+    padding: 22px;
+  }
+}

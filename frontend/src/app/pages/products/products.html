@@ -1,0 +1,131 @@
+<app-page-header [eyebrow]="'products.eyebrow' | t" [title]="'products.title' | t" [description]="'products.description' | t">
+  <button class="button button-primary" type="button" (click)="openCreate()"><span aria-hidden="true">＋</span> {{ 'products.add' | t }}</button>
+</app-page-header>
+
+@if (success()) {
+  <app-notice [message]="success()!" variant="success" (dismissed)="success.set(null)" />
+}
+@if (error() && !drawerMode()) {
+  <app-notice
+    [message]="error()!"
+    [dismissible]="false"
+    [retryable]="true"
+    (retried)="loadProducts()"
+  />
+}
+
+<section class="panel product-panel" [attr.aria-label]="'products.directory' | t">
+  <div class="toolbar">
+    <app-search-input [label]="'products.search' | t" [placeholder]="'products.searchPlaceholder' | t" [value]="search()" (valueChange)="search.set($event)" />
+    <select [attr.aria-label]="'products.filterType' | t" [value]="typeFilter()" (change)="changeTypeFilter($event)">
+      <option value="ALL">{{ 'products.allTypes' | t }}</option>
+      @for (type of productTypes; track type) { <option [value]="type">{{ typeLabel(type) }}</option> }
+    </select>
+    <select [attr.aria-label]="'customers.filterStatus' | t" [value]="statusFilter()" (change)="changeStatusFilter($event)">
+      <option value="ALL">{{ 'common.allStatuses' | t }}</option>
+      <option value="ACTIVE">{{ 'common.active' | t }}</option>
+      <option value="INACTIVE">{{ 'common.inactive' | t }}</option>
+      <option value="DRAFT">{{ 'common.draft' | t }}</option>
+    </select>
+    <span class="record-count">{{ filteredProducts().length }} {{ 'common.records' | t }}</span>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [label]="'products.loading' | t" />
+  } @else if (filteredProducts().length) {
+    <app-data-table [rows]="filteredProducts()" [columns]="columns" [rowKey]="rowKey" (action)="handleAction($event)" />
+  } @else if (products().length) {
+    <app-empty-state [title]="'products.noMatches' | t" [description]="'products.noMatchesText' | t" icon="⌕">
+      <button class="button button-secondary" type="button" (click)="search.set(''); typeFilter.set('ALL'); statusFilter.set('ALL')">{{ 'common.clearFilters' | t }}</button>
+    </app-empty-state>
+  } @else if (!error()) {
+    <app-empty-state [title]="'products.empty' | t" [description]="'products.emptyText' | t" icon="＋">
+      <button class="button button-primary" type="button" (click)="openCreate()">{{ 'products.add' | t }}</button>
+    </app-empty-state>
+  }
+</section>
+
+@if (drawerMode()) {
+  <app-drawer
+    [eyebrow]="drawerMode() === 'view' ? ('products.profile' | t) : drawerMode() === 'edit' ? ('products.update' | t) : ('products.new' | t)"
+    [title]="drawerMode() === 'view' ? selectedProduct()!.name : drawerMode() === 'edit' ? ('products.editTitle' | t) : ('products.addTitle' | t)"
+    [busy]="saving()"
+    (closed)="closeDrawer()"
+  >
+      @if (drawerMode() === 'view' && selectedProduct(); as product) {
+        <div class="product-identity"><span>{{ product.name.charAt(0) }}</span><div><strong>{{ typeLabel(product.type) }}</strong><app-status-badge [status]="product.status" /></div></div>
+        <dl class="details-list">
+          <div><dt>{{ 'common.description' | t }}</dt><dd>{{ product.description || ('common.noDescription' | t) }}</dd></div>
+          <div><dt>{{ 'products.rate' | t }}</dt><dd>{{ rateLabel(product.interestRate) }}</dd></div>
+          <div><dt>{{ 'common.created' | t }}</dt><dd>{{ formatDate(product.createdAt) }}</dd></div>
+          <div><dt>{{ 'common.status' | t }}</dt><dd><app-status-badge [status]="product.status" /></dd></div>
+        </dl>
+        @if (error()) { <app-notice [message]="error()!" [dismissible]="false" /> }
+        <div class="drawer-actions">
+          <button class="button button-secondary" type="button" (click)="changeStatus(product)" [disabled]="saving()">{{ product.status === 'ACTIVE' ? ('products.deactivate' | t) : ('products.activate' | t) }}</button>
+          <button class="button button-primary" type="button" (click)="handleAction({ action: 'edit', row: product })">{{ 'products.edit' | t }}</button>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          @if (error()) { <app-notice class="drawer-error" [message]="error()!" [dismissible]="false" /> }
+          <label>{{ 'products.name' | t }} <span>*</span>
+            <input
+              id="product-name"
+              type="text"
+              formControlName="name"
+              maxlength="100"
+              required
+              [class.invalid]="fieldInvalid('name')"
+              [attr.aria-invalid]="fieldInvalid('name')"
+              [attr.aria-describedby]="fieldInvalid('name') ? 'product-name-error' : null"
+            />
+            @if (fieldInvalid('name')) { <small id="product-name-error" class="field-error">{{ 'products.requiredName' | t }}</small> }
+          </label>
+          <label>{{ 'products.type' | t }} <span>*</span>
+            <select id="product-type" formControlName="type" required>@for (type of productTypes; track type) { <option [value]="type">{{ typeLabel(type) }}</option> }</select>
+          </label>
+          <label>{{ 'common.description' | t }}
+            <textarea
+              id="product-description"
+              formControlName="description"
+              maxlength="500"
+              rows="4"
+              [class.invalid]="fieldInvalid('description')"
+              [attr.aria-invalid]="fieldInvalid('description')"
+            ></textarea>
+          </label>
+          <div class="field-row">
+            <label>{{ 'products.rate' | t }} (%)
+              <input
+                id="product-interest-rate"
+                type="number"
+                formControlName="interestRate"
+                min="0"
+                max="100"
+                step="0.01"
+                [class.invalid]="fieldInvalid('interestRate')"
+                [attr.aria-invalid]="fieldInvalid('interestRate')"
+                [attr.aria-describedby]="fieldInvalid('interestRate') ? 'product-interest-rate-error' : null"
+              />
+              @if (fieldInvalid('interestRate')) { <small id="product-interest-rate-error" class="field-error">{{ 'products.rateHint' | t }}</small> }
+            </label>
+            <label>{{ 'common.status' | t }} <span>*</span>
+              <select id="product-status" formControlName="status" required>
+                <option value="DRAFT">{{ 'common.draft' | t }}</option>
+                <option value="ACTIVE">{{ 'common.active' | t }}</option>
+                <option value="INACTIVE">{{ 'common.inactive' | t }}</option>
+              </select>
+            </label>
+          </div>
+          <div class="drawer-actions">
+            <button class="button button-secondary" type="button" (click)="closeDrawer()" [disabled]="saving()">{{ 'common.cancel' | t }}</button>
+            <button class="button button-primary" type="submit" [disabled]="saving()">{{ saving() ? ('common.saving' | t) : drawerMode() === 'edit' ? ('products.save' | t) : ('products.create' | t) }}</button>
+          </div>
+        </form>
+      }
+  </app-drawer>
+}
+
+@if (deleteTarget(); as product) {
+  <app-confirm-dialog [title]="'products.deleteTitle' | t" [message]="('products.deleteText' | t) + ' ' + product.name + '? ' + ('products.deleteRules' | t)" [confirmLabel]="'products.deleteConfirm' | t" [busy]="deleting()" (confirmed)="confirmDelete()" (cancelled)="deleteTarget.set(null)" />
+}

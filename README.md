@@ -134,8 +134,9 @@ npm ci
 npm run build:pages
 ```
 
-Commit the generated root `index.html`, JavaScript, CSS, route directories and
-`.nojekyll` file together with source changes.
+Commit the generated root `index.html`, `assets/` directory, route directories
+and `.nojekyll` file together with source changes. JavaScript chunks remain
+required for Angular lazy loading, but are grouped in `assets/`.
 
 GitHub Pages hosts only the frontend. The Angular API requests still require a
 separately deployed backend that accepts the Pages origin and uses secure

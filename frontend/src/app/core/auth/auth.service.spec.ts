@@ -32,7 +32,11 @@ describe('AuthService', () => {
       result = user;
     });
 
-    httpTesting.expectOne('/api/auth/csrf').flush({});
+    httpTesting.expectOne('/api/auth/csrf').flush({
+      headerName: 'X-XSRF-TOKEN',
+      parameterName: '_csrf',
+      token: 'csrf-token',
+    });
     const login = httpTesting.expectOne('/api/auth/login');
     expect(login.request.method).toBe('POST');
     expect(login.request.body).toEqual({ username: 'admin', password: 'admin' });
@@ -45,6 +49,12 @@ describe('AuthService', () => {
 
   it('restores the server session and clears it on logout', async () => {
     const initialization = service.initialize();
+    httpTesting.expectOne('/api/auth/csrf').flush({
+      headerName: 'X-XSRF-TOKEN',
+      parameterName: '_csrf',
+      token: 'csrf-token',
+    });
+    await Promise.resolve();
     httpTesting
       .expectOne('/api/auth/me')
       .flush({ username: 'admin', role: 'ADMIN' });

@@ -7,6 +7,7 @@ import { AuthSessionStore } from './auth-session.store';
 import { AuthenticatedUser } from '../../shared/common/interfaces/authenticated-user.interface';
 import { LoginCredentials } from '../../shared/common/interfaces/login-credentials.interface';
 import { ApiUrlService } from '../services/api-url.service';
+import { CsrfTokenResponse } from '../../shared/common/interfaces/csrf-token-response.interface';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -29,7 +30,8 @@ export class AuthService {
 
   // Obtains a CSRF token before authenticating and stores only user metadata in memory.
   login(credentials: LoginCredentials): Observable<AuthenticatedUser> {
-    return this.http.get<unknown>(this.apiUrl.getApiUrl('/api/auth/csrf')).pipe(
+    return this.http.get<CsrfTokenResponse>(this.apiUrl.getApiUrl('/api/auth/csrf')).pipe(
+      tap((response) => this.session.setCsrfToken(response.token)),
       switchMap(() =>
         this.http.post<AuthenticatedUser>(
           this.apiUrl.getApiUrl('/api/auth/login'),
@@ -58,6 +60,10 @@ export class AuthService {
       return;
     }
     try {
+      const csrf = await firstValueFrom(
+        this.http.get<CsrfTokenResponse>(this.apiUrl.getApiUrl('/api/auth/csrf')),
+      );
+      this.session.setCsrfToken(csrf.token);
       const user = await firstValueFrom(
         this.http.get<AuthenticatedUser>(this.apiUrl.getApiUrl('/api/auth/me')),
       );

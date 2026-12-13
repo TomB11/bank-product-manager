@@ -17,14 +17,19 @@ export const apiRequestInterceptor: HttpInterceptorFn = (request, next) => {
   const session = inject(AuthSessionStore);
   const router = inject(Router);
   const platformId = inject(PLATFORM_ID);
+  const csrfToken = session.csrfToken();
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+  };
+  if (csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+    headers['X-XSRF-TOKEN'] = csrfToken;
+  }
 
   return next(
     request.clone({
       withCredentials: true,
-      setHeaders: {
-        Accept: 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
+      setHeaders: headers,
     }),
   ).pipe(
     catchError((error: HttpErrorResponse) => {

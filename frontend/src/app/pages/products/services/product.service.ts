@@ -7,11 +7,13 @@ import {
   ProductRequest,
   ProductStatusRequest,
 } from '../models/product.model';
+import { ApiUrlService } from '../../../core/services/api-url.service';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/products';
+  private readonly apiUrl = inject(ApiUrlService);
+  private readonly baseUrl = this.apiUrl.getApiUrl('/api/products');
 
   getAll(): Observable<Product[]> {
     return this.http.get<Product[]>(this.baseUrl);

@@ -3,11 +3,13 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { Customer, CustomerRequest } from '../models/customer.model';
+import { ApiUrlService } from '../../../core/services/api-url.service';
 
 @Injectable({ providedIn: 'root' })
 export class CustomerService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/customers';
+  private readonly apiUrl = inject(ApiUrlService);
+  private readonly baseUrl = this.apiUrl.getApiUrl('/api/customers');
 
   getAll(): Observable<Customer[]> {
     return this.http.get<Customer[]>(this.baseUrl);

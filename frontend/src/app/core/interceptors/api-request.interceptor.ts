@@ -5,10 +5,12 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
 import { AuthSessionStore } from '../auth/auth-session.store';
+import { ApiUrlService } from '../services/api-url.service';
 
 // Sends the server session with API calls and turns expired sessions into a guarded login redirect.
 export const apiRequestInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!request.url.startsWith('/api')) {
+  const apiUrl = inject(ApiUrlService);
+  if (!apiUrl.isApiUrl(request.url)) {
     return next(request);
   }
 
@@ -27,9 +29,9 @@ export const apiRequestInterceptor: HttpInterceptorFn = (request, next) => {
   ).pipe(
     catchError((error: HttpErrorResponse) => {
       const isAuthenticationRequest =
-        request.url === '/api/auth/login' ||
-        request.url === '/api/auth/me' ||
-        request.url === '/api/auth/csrf';
+        request.url.endsWith('/api/auth/login') ||
+        request.url.endsWith('/api/auth/me') ||
+        request.url.endsWith('/api/auth/csrf');
       if (error.status === 401 && !isAuthenticationRequest) {
         session.clear();
         if (isPlatformBrowser(platformId) && router.url !== '/login') {

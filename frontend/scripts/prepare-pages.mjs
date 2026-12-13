@@ -16,11 +16,15 @@ await writeFile(resolve(browserDirectory, '.nojekyll'), '');
 const assetNames = (await readdir(browserDirectory))
   .filter((name) => /\.(?:js|css)$/.test(name) || name === 'favicon.ico');
 const assetsDirectory = resolve(browserDirectory, 'assets');
-await rm(assetsDirectory, { recursive: true, force: true });
-await mkdir(assetsDirectory, { recursive: true });
 
-for (const assetName of assetNames) {
-  await rename(resolve(browserDirectory, assetName), resolve(assetsDirectory, assetName));
+if (assetNames.length > 0) {
+  await rm(assetsDirectory, { recursive: true, force: true });
+  await mkdir(assetsDirectory, { recursive: true });
+  for (const assetName of assetNames) {
+    await rename(resolve(browserDirectory, assetName), resolve(assetsDirectory, assetName));
+  }
+} else {
+  await mkdir(assetsDirectory, { recursive: true });
 }
 
 // Keep hashed bundles together under assets so the Pages repository root only
@@ -51,3 +55,9 @@ for (const routeName of ['customers', 'dashboard', 'login', 'products', 'setting
   await rm(resolve(repositoryDirectory, routeName), { recursive: true, force: true });
   await rm(resolve(browserDirectory, routeName), { recursive: true, force: true });
 }
+
+await rm(resolve(repositoryDirectory, 'assets'), { recursive: true, force: true });
+await cp(assetsDirectory, resolve(repositoryDirectory, 'assets'), {
+  recursive: true,
+  force: true,
+});

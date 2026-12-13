@@ -1,5 +1,5 @@
 import { cp, copyFile, mkdir, readFile, readdir, rm, rename, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 const browserDirectory = resolve('dist/frontend/browser');
 const repositoryDirectory = resolve('..');
@@ -25,28 +25,7 @@ for (const assetName of assetNames) {
 
 // Keep hashed bundles together under assets so the Pages repository root only
 // contains application entry points and route documents.
-const htmlPaths = [indexEntryPoint, fallbackEntryPoint];
-for (const directoryEntry of await readdir(browserDirectory, { withFileTypes: true })) {
-  if (!directoryEntry.isDirectory() || directoryEntry.name === 'assets') {
-    continue;
-  }
-
-  const routeEntryPoint = join(browserDirectory, directoryEntry.name, 'index.html');
-  try {
-    const routeHtml = await readFile(routeEntryPoint);
-    if (!routeHtml.length) {
-      throw new Error(`Prerendered route is empty: ${routeEntryPoint}`);
-    }
-    htmlPaths.push(routeEntryPoint);
-  } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
-      continue;
-    }
-    throw error;
-  }
-}
-
-for (const htmlPath of htmlPaths) {
+for (const htmlPath of [indexEntryPoint, fallbackEntryPoint]) {
   const html = await readFile(htmlPath, 'utf8');
   const updatedHtml = html
     .replaceAll('href="favicon.ico"', 'href="assets/favicon.ico"')
@@ -67,3 +46,8 @@ await cp(browserDirectory, repositoryDirectory, {
   force: true,
 });
 await rm(resolve(repositoryDirectory, 'index.csr.html'), { force: true });
+
+for (const routeName of ['customers', 'dashboard', 'login', 'products', 'settings']) {
+  await rm(resolve(repositoryDirectory, routeName), { recursive: true, force: true });
+  await rm(resolve(browserDirectory, routeName), { recursive: true, force: true });
+}

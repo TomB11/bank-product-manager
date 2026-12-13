@@ -24,6 +24,14 @@ class BankProductManagerApplicationTests {
 	void applicationEndpointsWork() throws Exception {
 		HttpClient client = HttpClient.newHttpClient();
 
+		HttpResponse<String> rootResponse = client.send(
+				request("/"),
+				HttpResponse.BodyHandlers.ofString()
+		);
+		assertThat(rootResponse.statusCode()).isEqualTo(200);
+		assertThat(rootResponse.body())
+				.contains("\"service\":\"Fatra bank Product Manager API\"", "\"status\":\"running\"");
+
 		HttpResponse<String> databaseResponse = client.send(
 				request("/api/database/health"),
 				HttpResponse.BodyHandlers.ofString()

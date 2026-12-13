@@ -12,9 +12,20 @@ public class DatabaseHealthController {
         this.databaseHealthService = databaseHealthService;
     }
 
+    @GetMapping("/")
+    public ServiceStatus serviceStatus() {
+        return new ServiceStatus(
+                "Fatra bank Product Manager API",
+                "running",
+                "/api/database/health");
+    }
+
     @GetMapping("/api/database/health")
     public DatabaseHealth health() {
         return new DatabaseHealth("connected", databaseHealthService.queryDatabase());
+    }
+
+    public record ServiceStatus(String service, String status, String healthEndpoint) {
     }
 
     public record DatabaseHealth(String status, int result) {

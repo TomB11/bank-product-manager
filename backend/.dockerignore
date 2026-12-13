@@ -1,0 +1,6 @@
+target
+.env.local
+.neon
+HELP.md
+node_modules
+.git

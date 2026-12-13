@@ -75,18 +75,20 @@ These fixed in-memory demo credentials are intentionally suitable only for local
 
 ## Render backend deployment
 
-Configure the Render Web Service as a Docker-free Java service with:
+Configure the Render Web Service with the **Docker** runtime and:
 
 ```text
 Root Directory: backend
-Build Command: ./mvnw clean package -DskipTests
-Start Command: java -Dserver.port=$PORT -jar target/bank-product-manager-0.0.1-SNAPSHOT.jar
+Dockerfile Path: ./Dockerfile
+Build Command: (managed by Render)
+Start Command: (managed by the Dockerfile)
 Pre-Deploy Command: (empty)
 ```
 
 Add `DATABASE_URL` as a Render environment variable. The value must be the
 complete `postgresql://username:password@host/database` connection string.
-The backend is configured to use Java 21 through `backend/.java-version`.
+The multi-stage Docker build uses Maven and Java 21 independently of Render's
+native Node, Python or other runtime images.
 
 ## Main API routes
 

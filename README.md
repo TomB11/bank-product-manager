@@ -119,22 +119,20 @@ npm run build
 
 ## GitHub Pages deployment
 
-The repository includes `.github/workflows/deploy-pages.yml`, which builds and
-publishes only the static Angular browser output from
-`frontend/dist/frontend/browser/`.
+GitHub Pages is configured to publish the repository root from the `main`
+branch. The Angular browser output is therefore generated and copied into the
+repository root by the `build:pages` command.
 
-In the repository's **Settings > Pages > Build and deployment**, select
-**GitHub Actions** as the source. Publishing the repository root from the
-`main` branch intentionally renders this README instead of the Angular
-application.
-
-Build the same Pages artifact locally with:
+Build and refresh the deployable root files with:
 
 ```bash
 cd frontend
 npm ci
 npm run build:pages
 ```
+
+Commit the generated root `index.html`, JavaScript, CSS, route directories and
+`.nojekyll` file together with source changes.
 
 GitHub Pages hosts only the frontend. The Angular API requests still require a
 separately deployed backend that accepts the Pages origin and uses secure

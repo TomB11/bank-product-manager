@@ -1,7 +1,8 @@
-import { copyFile, writeFile } from 'node:fs/promises';
+import { cp, copyFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const browserDirectory = resolve('dist/frontend/browser');
+const repositoryDirectory = resolve('..');
 const csrEntryPoint = resolve(browserDirectory, 'index.csr.html');
 const indexEntryPoint = resolve(browserDirectory, 'index.html');
 const fallbackEntryPoint = resolve(browserDirectory, '404.html');
@@ -11,3 +12,11 @@ const fallbackEntryPoint = resolve(browserDirectory, '404.html');
 await copyFile(csrEntryPoint, indexEntryPoint);
 await copyFile(csrEntryPoint, fallbackEntryPoint);
 await writeFile(resolve(browserDirectory, '.nojekyll'), '');
+
+// Pages publishes the repository root, so copy only the static browser output
+// there after preparing the CSR entry and route fallback.
+await cp(browserDirectory, repositoryDirectory, {
+  recursive: true,
+  force: true,
+});
+await rm(resolve(repositoryDirectory, 'index.csr.html'), { force: true });

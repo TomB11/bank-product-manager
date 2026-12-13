@@ -19,8 +19,9 @@ Full-stack internal banking administration application built with Angular 21, Sp
 ## Project structure
 
 - `frontend/` – Angular standalone application
-- `src/main/java/` – Spring Boot REST API
-- `src/test/java/` – backend service and contract tests
+- `backend/` – Spring Boot REST API and Maven project
+- `backend/src/main/java/` – backend application source
+- `backend/src/test/java/` – backend service and contract tests
 
 ## Prerequisites
 
@@ -28,7 +29,7 @@ Full-stack internal banking administration application built with Angular 21, Sp
 - Node.js and npm
 - A PostgreSQL database URL
 
-Configure the backend connection through `DATABASE_URL`, loaded from the root `.env.local` file:
+Configure the backend connection through `DATABASE_URL`, loaded from the `backend/.env.local` file:
 
 ```properties
 DATABASE_URL=postgresql://...
@@ -41,6 +42,7 @@ The backend uses Hibernate schema updates and creates the `products` and `custom
 Start the backend:
 
 ```bash
+cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -106,6 +108,7 @@ Products assigned to customers cannot be deleted. Customer assignments accept ac
 Backend:
 
 ```bash
+cd backend
 .\mvnw.cmd test
 ```
 

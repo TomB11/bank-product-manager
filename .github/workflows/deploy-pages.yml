@@ -52,6 +52,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      # The legacy branch deployment may start on the same push and would
+      # otherwise overwrite this Angular artifact a moment later.
+      - name: Wait for competing branch deployment
+        run: sleep 30
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

@@ -1,5 +1,6 @@
 package com.bank.productmanager.auth;
 
+import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,7 +97,11 @@ class AuthControllerTest {
         if (cookie == null) {
             throw new AssertionError("CSRF cookie was not created");
         }
-        return new CsrfCredentials(cookie, cookie.getValue());
+        String token = JsonPath.read(
+                result.getResponse().getContentAsString(),
+                "$.token");
+        assertThat(token).isNotEqualTo(cookie.getValue());
+        return new CsrfCredentials(cookie, token);
     }
 
     private record CsrfCredentials(Cookie cookie, String token) {
